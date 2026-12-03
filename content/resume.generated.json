@@ -4,7 +4,7 @@
   "links": [
     {
       "label": "Website",
-      "href": "https://ezraapple.dev"
+      "href": "https://ezraapple.com"
     },
     {
       "label": "GitHub",
@@ -158,5 +158,5 @@
     "Backend & Infrastructure",
     "Frontend & Desktop"
   ],
-  "pdfSha256": "5b2124ffb19e44b26d34f5c9dbd2f824a157e729450a9a1fa13e8dd57d9053b8"
+  "pdfSha256": "944874ac2a64bfef69874144fcb39e62dc10d03988d0421565f27a05e575d76e"
 }
