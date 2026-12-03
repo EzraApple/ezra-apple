@@ -25,25 +25,26 @@ for (const tag of html.matchAll(/<(?:link|img)\b[^>]*>/gi)) {
   assets.add(path);
 }
 
-const sizes = { html: gzipSync(html).length, css: 0, fonts: 0, other: 0 };
+const styles = Array.from(html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), match => match[1]).join("\n");
+assert(styles.trim() && !/@import\b/i.test(styles), "The homepage must inline its compiled CSS.");
+assert(!Array.from(assets).some(path => path.endsWith(".css")), "The homepage must not load an external stylesheet.");
+for (const match of styles.matchAll(/url\(["']?([^\s)"']+)["']?\)/g)) {
+  assets.add(match[1]);
+}
+
+// Inline styles are already included in the compressed HTML size.
+const sizes = { html: gzipSync(html).length, fonts: 0, other: 0 };
 for (const path of assets) {
   assert(path.startsWith("/") && !path.startsWith("//"), `Expected a self-hosted asset: ${path}`);
   const bytes = await readFile(new URL(`.${path}`, root));
-  if (path.endsWith(".css")) {
-    sizes.css += gzipSync(bytes).length;
-    for (const match of bytes.toString().matchAll(/url\(["']?([^\s)"']+)["']?\)/g)) {
-      const url = new URL(match[1], `https://site.example${path}`);
-      assert.equal(url.origin, "https://site.example", `Expected a self-hosted asset: ${url}`);
-      assets.add(url.pathname);
-    }
-  } else if (path.endsWith(".woff2")) {
+  if (path.endsWith(".woff2")) {
     sizes.fonts += bytes.length;
   } else {
     sizes.other += path.endsWith(".svg") ? gzipSync(bytes).length : bytes.length;
   }
 }
 sizes.total = Object.values(sizes).reduce((sum, size) => sum + size, 0);
-const limits = { html: 6 * 1024, css: 3 * 1024, fonts: 36 * 1024, other: 8 * 1024, total: 45 * 1024 };
+const limits = { html: 6 * 1024, fonts: 36 * 1024, other: 8 * 1024, total: 45 * 1024 };
 for (const [kind, size] of Object.entries(sizes)) {
   console.log(`${kind}: ${size} / ${limits[kind]} bytes`);
   assert(size <= limits[kind], `${kind} exceeds the homepage payload budget`);
