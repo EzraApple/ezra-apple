@@ -1,4 +1,3 @@
-import { StreamableHTTPTransport } from "@hono/mcp";
 import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
@@ -12,7 +11,6 @@ import {
   listProjectSummaries,
 } from "../content/projects";
 import { mcpOrigin, publicGetCache, rateLimit, readBoundedJson, type WorkerEnvironment } from "./http";
-import { createMcpServer } from "./mcp";
 
 const app = new Hono<WorkerEnvironment>();
 const agentGuideLink = '</llms.txt>; rel="describedby"; type="text/plain"';
@@ -133,7 +131,8 @@ app.get("/api/resume", (context) =>
   context.json({ data: resume, meta: { schemaVersion: 2, source: "curated" } }),
 );
 
-app.get("/api/projects", (context) => context.json(getProjectsResponse()));
+const projectCatalog = getProjectsResponse();
+app.get("/api/projects", (context) => context.json(projectCatalog));
 
 app.get("/api/writing", (context) =>
   context.json({ data: writing, meta: { schemaVersion: 2, source: "curated", count: writing.length } }),
@@ -207,14 +206,8 @@ app.post("/mcp", async (context) => {
   const parsed = await readBoundedJson(context.req.raw);
   if (parsed.error) return parsed.error;
 
-  const server = createMcpServer();
-  const transport = new StreamableHTTPTransport({ enableJsonResponse: true });
-  try {
-    await server.connect(transport);
-    return (await transport.handleRequest(context, parsed.value)) ?? new Response(null, { status: 202 });
-  } finally {
-    await server.close();
-  }
+  const { handleMcpRequest } = await import("./mcp");
+  return handleMcpRequest(context, parsed.value);
 });
 app.all("/mcp", () =>
   Response.json(

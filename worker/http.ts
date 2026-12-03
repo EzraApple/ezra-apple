@@ -190,11 +190,11 @@ export const publicGetCache: MiddlewareHandler<WorkerEnvironment> = async (conte
 
   await next();
   if (context.res.status !== 200) return;
-  const body = await context.res.clone().text();
+  const body = await context.res.text();
   const headers = new Headers(context.res.headers);
   headers.set("Cache-Control", cacheControl);
   headers.set("ETag", `"${await hash(body)}"`);
-  const response = new Response(context.res.body, { status: 200, headers });
+  const response = new Response(body, { status: 200, headers });
   context.res = withCacheStatus(
     conditionalResponse(response, context.req.header("If-None-Match")),
     cacheAvailable ? "portfolio; fwd=uri-miss" : "portfolio; fwd=bypass",

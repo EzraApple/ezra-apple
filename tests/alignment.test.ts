@@ -108,10 +108,11 @@ describe("site", () => {
     expect(preload).toContain("crossorigin");
     const fontPath = preload?.match(/href="([^"]+)"/)?.[1];
     expect(fontPath).toMatch(/^\/assets\/ibm-plex-mono-latin-400-normal-.+\.woff2$/);
-    const cssPath = html.match(/href="([^"]+\.css)"/)?.[1];
-    expect(cssPath).toBeDefined();
-    const css = await (await fetch(`${BASE}${cssPath}`)).text();
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
     expect(css).toContain(fontPath);
+    const resumeHtml = await (await fetch(`${BASE}/resume/`)).text();
+    const cssPath = resumeHtml.match(/href="([^"]+\.css)"/)?.[1];
+    expect(cssPath).toBeDefined();
     for (const path of [fontPath, cssPath]) {
       const response = await fetch(`${BASE}${path}`);
       expect(response.status).toBe(200);
