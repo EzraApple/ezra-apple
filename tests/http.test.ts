@@ -24,6 +24,16 @@ function mcpBody() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Worker HTTP boundaries", () => {
+  it.each([
+    ["GET", "/"],
+    ["GET", "/resume.pdf?source=profile"],
+    ["POST", "/mcp?client=example"],
+  ])("permanently redirects the legacy domain for %s %s", async (method, path) => {
+    const response = await app.request(`https://ezraapple.dev${path}`, { method });
+    expect(response.status).toBe(308);
+    expect(response.headers.get("Location")).toBe(`https://ezraapple.com${path}`);
+  });
+
   it("uses separate Cloudflare per-IP limiters and returns retry metadata", async () => {
     const apiLimit = { limit: vi.fn().mockResolvedValue({ success: false }) };
     const mcpLimit = { limit: vi.fn().mockResolvedValue({ success: false }) };

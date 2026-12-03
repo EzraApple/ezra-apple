@@ -3,6 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { profile } from "../content/profile";
+import { siteOrigin } from "../content/site";
 import { resume } from "../content/resume";
 import { writing } from "../content/writing";
 import {
@@ -15,6 +16,14 @@ import { createMcpServer } from "./mcp";
 
 const app = new Hono<WorkerEnvironment>();
 const agentGuideLink = '</llms.txt>; rel="describedby"; type="text/plain"';
+
+app.use("*", async (context, next) => {
+  const url = new URL(context.req.url);
+  if (url.hostname === "ezraapple.dev") {
+    return context.redirect(siteOrigin + url.pathname + url.search, 308);
+  }
+  return next();
+});
 
 app.get("/projects/*", (context) => {
   const path = new URL(context.req.url).pathname;
@@ -96,7 +105,7 @@ app.get("/api", (context) => {
   const origin = new URL(context.req.url).origin;
   return context.json({
     name: "ezra-apple",
-    description: "Curated public data behind ezraapple.dev: profile, résumé, projects, and writing.",
+    description: "Curated public data behind ezraapple.com: profile, résumé, projects, and writing.",
     endpoints: {
       guide: `${origin}/llms.txt`,
       profile: `${origin}/api/profile`,
@@ -213,5 +222,7 @@ app.all("/mcp", () =>
     { status: 405, headers: { Allow: "POST, OPTIONS", Link: agentGuideLink, "Cache-Control": "no-store" } },
   ),
 );
+
+app.notFound((context) => context.env.ASSETS.fetch(context.req.raw));
 
 export default app;
