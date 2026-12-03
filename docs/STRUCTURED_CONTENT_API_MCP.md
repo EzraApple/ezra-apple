@@ -60,14 +60,14 @@ curated source. Unknown API paths/projects return JSON errors, not the homepage.
 limits as the other API routes. Writes to it return 405.
 
 ```sh
-curl https://ezraapple.dev/api
-curl https://ezraapple.dev/api/resume
-curl https://ezraapple.dev/api/projects/shoutout/document
+curl https://ezraapple.com/api
+curl https://ezraapple.com/api/resume
+curl https://ezraapple.com/api/projects/shoutout/document
 ```
 
 ## MCP client experience
 
-Configure a remote Streamable HTTP server URL of `https://ezraapple.dev/mcp`.
+Configure a remote Streamable HTTP server URL of `https://ezraapple.com/mcp`.
 No API key or login is required for this deliberately public read-only content.
 
 Six tools:

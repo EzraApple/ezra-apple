@@ -18,4 +18,8 @@ export const ResumeSchema = z.object({
 });
 
 // Generated from the approved public PDF; edit that source and run the sync script.
-export const resume = ResumeSchema.parse({ ...extractedResume, pdfUrl: `${siteOrigin}/resume.pdf` });
+export const resume = ResumeSchema.parse({
+  ...extractedResume,
+  links: extractedResume.links.map((link) => link.label === "Website" ? { ...link, href: siteOrigin } : link),
+  pdfUrl: `${siteOrigin}/resume.pdf`,
+});

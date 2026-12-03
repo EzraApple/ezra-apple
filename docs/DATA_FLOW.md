@@ -24,8 +24,9 @@ and nested depth structures have been removed.
 
 ## Structured access
 
-Cloudflare sends `/api`, `/api/*`, `/mcp`, and `/llms.txt` to the Worker. Other paths
-serve the static site. Hono and MCP read the same validated public content. Project JSON contains the
+The Worker redirects requests for `ezraapple.dev` to the same path and query on
+`https://ezraapple.com` with HTTP 308. On the primary domain, it handles the
+API, MCP, agent guide, and project routes and serves other paths from static assets. Hono and MCP read the same validated public content. Project JSON contains the
 same complete document returned by MCP; a sibling `/document` route serves the
 Markdown directly. There is no progressive section traversal. The
 hidden `/llms.txt` guide links to those endpoints; page metadata and API response
